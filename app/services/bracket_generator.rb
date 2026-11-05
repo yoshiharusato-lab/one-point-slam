@@ -74,6 +74,9 @@ class BracketGenerator
         end
       end
 
+      # 勝者の行き先は、シードの配置(下の assign_byes_evenly)より前に決めておく。
+      BracketAdvancer.link_matches!(@tournament)
+
       if initial_byes.positive?
         # round_match_counts は「シード(不戦勝)の人は1回戦を戦わず、そのまま2回戦の枠で待つ」
         # という前提でラウンドごとの試合数を割り出しているため、1回戦の試合記録数は

@@ -47,6 +47,20 @@ module BracketHelper
     { left: left, right: right, final: rounds.last }
   end
 
+  # トーナメント全体表示からは勝者を報告できないようにする(報告は Next Match
+  # ページ(_my_match.html.erb)からのみ行える)。ここでは常にプロフィールへの
+  # リンクとして表示する。
+  def bracket_player_tag(participant, match)
+    return content_tag(:span, "", class: "player is-empty") unless participant
+
+    link_to user_path(participant.user), class: [ "player", bracket_player_state_class(participant, match) ].reject(&:blank?).join(" ") do
+      safe_join([
+        user_avatar_tag(participant.user, css_class: "player-avatar"),
+        content_tag(:span, participant.display_name, class: "player-name")
+      ])
+    end
+  end
+
   def bracket_match_state_class(match)
     return "match-decided" if match.completed?
     return "match-ready" if match.playable?

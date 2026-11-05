@@ -5,6 +5,9 @@ class Match < ApplicationRecord
   belongs_to :player1, class_name: "Participant", optional: true
   belongs_to :player2, class_name: "Participant", optional: true
   belongs_to :winner, class_name: "Participant", optional: true
+  # 勝者が入る次の試合と枠。トーナメント生成時に BracketAdvancer.link_matches! が決める。
+  belongs_to :next_match, class_name: "Match", optional: true
+  has_many :feeder_matches, class_name: "Match", foreign_key: :next_match_id, inverse_of: :next_match, dependent: :nullify
   has_many :reports, dependent: :destroy
 
   validates :round, :position, presence: true
@@ -15,6 +18,11 @@ class Match < ApplicationRecord
   scope :involving_participant, ->(participant) {
     where(player1_id: participant.id).or(where(player2_id: participant.id))
   }
+
+  # next_slot を画面側で扱いやすい番号にする(player1 = 0 = 上の枠, player2 = 1 = 下の枠)。
+  def next_slot_index
+    next_slot == "player1" ? 0 : 1
+  end
 
   def playable?
     status == "ready" && player1.present? && player2.present?

@@ -142,6 +142,35 @@ class BracketGenerationTest < ActiveSupport::TestCase
       "the winner should already occupy their round-2 slot, without waiting for the other round-1 matches"
   end
 
+  # トーナメント表の配置・線の描画と勝ち上がり処理は、どちらも生成時に保存した
+  # next_match / next_slot だけを見る。決勝以外の全試合が次のラウンドの枠をちょうど
+  # 1つ指し、同じ枠を2試合が指すことがなく、1回戦の勝者の枠にシードが先に
+  # 座っていないことを確認する。
+  ((2..17).to_a + [ 31, 33, 63 ]).each do |n|
+    test "a #{n}-participant bracket links each match to its own slot in the next round" do
+      tournament = build_tournament(n)
+      BracketGenerator.new(tournament).generate!
+
+      final, others = tournament.matches.reload.partition { |m| m.round == tournament.round_count }
+      assert_equal 1, final.size
+      assert_nil final.first.next_match_id, "the final has nowhere to advance to"
+
+      others.each do |match|
+        assert match.next_match, "round #{match.round} match #{match.position} must advance somewhere"
+        assert_equal match.round + 1, match.next_match.round
+        assert_includes %w[player1 player2], match.next_slot
+
+        next if match.status == "bye"
+
+        assert_nil match.next_match.public_send(match.next_slot),
+          "the slot a round-#{match.round} winner will take must not be pre-filled by a bye"
+      end
+
+      slots = others.map { |m| [ m.next_match_id, m.next_slot ] }
+      assert_equal slots.size, slots.uniq.size, "no two matches may feed the same slot"
+    end
+  end
+
   test "generate! refuses to start with fewer than 2 participants" do
     tournament = build_tournament(1)
 
