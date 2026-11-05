@@ -92,4 +92,28 @@ class TournamentsControllerTest < ActionDispatch::IntegrationTest
       assert_includes response.body, name, "round-2 bye '#{name}' should still be visible once round1 has decided their opponent"
     end
   end
+
+  # トーナメント表の配置と線の描画(bracket_controller.js)は、各試合の data-parent-id /
+  # data-parent-slot だけを頼りにする。決勝以外の全試合が、次の試合とその枠を指していること。
+  test "the bracket tells each match where its winner goes" do
+    sign_in_as @admin
+    tournament = @admin.tournaments.create!(name: "Links8", status: "draft")
+    8.times do |i|
+      user = User.create!(name: "10 link-#{i}", email_address: "tc-link-#{i}@student.gs.chiba-u.jp", password: "password123")
+      tournament.participants.create!(user: user)
+    end
+    BracketGenerator.new(tournament).generate!
+
+    get tournament_path(tournament)
+
+    matches = tournament.matches.reload
+    final = matches.find { |m| m.round == tournament.round_count }
+    assert_select ".match[data-match-id]", matches.size
+    assert_select ".match[data-parent-id]", matches.size - 1
+    assert_select ".match[data-match-id='#{final.id}'][data-parent-id]", 0
+
+    matches.reject { |m| m == final }.each do |match|
+      assert_select ".match[data-match-id='#{match.id}'][data-parent-id='#{match.next_match_id}'][data-parent-slot='#{match.next_slot_index}']", 1
+    end
+  end
 end

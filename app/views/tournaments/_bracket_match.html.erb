@@ -1,0 +1,6 @@
+<%# 勝者が入る次の試合と枠(0=上, 1=下)は data-parent-* で渡し、配置と線の描画(bracket_controller.js)が読む。決勝は親なし。 %>
+<%= tag.div class: [ "match", match_class, bracket_match_state_class(match) ],
+      data: { match_id: match.id, parent_id: match.next_match_id, parent_slot: (match.next_slot_index if match.next_match_id) } do %>
+  <div class="player-wrap"><%= bracket_player_tag(match.player1, match) %></div>
+  <div class="player-wrap"><%= bracket_player_tag(match.player2, match) %></div>
+<% end %>

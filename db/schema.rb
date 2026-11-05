@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_25_141642) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_05_120000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -41,6 +41,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_25_141642) do
 
   create_table "matches", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.integer "next_match_id"
+    t.string "next_slot"
     t.integer "player1_id"
     t.integer "player2_id"
     t.integer "position", null: false
@@ -49,6 +51,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_25_141642) do
     t.integer "tournament_id", null: false
     t.datetime "updated_at", null: false
     t.integer "winner_id"
+    t.index ["next_match_id"], name: "index_matches_on_next_match_id"
     t.index ["player1_id"], name: "index_matches_on_player1_id"
     t.index ["player2_id"], name: "index_matches_on_player2_id"
     t.index ["tournament_id", "round", "position"], name: "index_matches_on_tournament_round_position", unique: true
@@ -113,6 +116,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_25_141642) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "matches", "matches", column: "next_match_id"
   add_foreign_key "matches", "participants", column: "player1_id"
   add_foreign_key "matches", "participants", column: "player2_id"
   add_foreign_key "matches", "participants", column: "winner_id"

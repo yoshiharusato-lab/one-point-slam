@@ -2,23 +2,32 @@ class BracketAdvancer
   # 1つの対戦カードの決着がついたら、そのラウンドの他の対戦カードを待たずに、
   # 勝者をすぐ次のラウンドの決まった枠へ入れる。以前は「このラウンドの全試合が
   # 終わるまで待つ」実装だったため、1試合だけ先に終わっても次のラウンドの枠が
-  # ずっと空欄のままに見えてしまっていた。
+  # ずっと空欄のままに見えてしまっていた。行き先は link_matches! が生成時に
+  # 保存した next_match / next_slot を使う(決勝は行き先なし)。
   def self.on_match_complete(match)
-    tournament = match.tournament
-    next_round = match.round + 1
-    return if next_round > tournament.round_count
+    target = match.next_match
+    return unless target
 
-    round_matches = tournament.matches.where(round: match.round).order(:position).to_a
-    next_matches = tournament.matches.where(round: next_round).order(:position).to_a
-    return if next_matches.empty?
+    target.update!(match.next_slot => match.winner)
+    if !target.completed? && target.player1.present? && target.player2.present?
+      target.update!(status: "ready")
+    end
+  end
 
-    target_match, target_slot = target_slot_for(tournament, match, round_matches, next_matches)
-    return unless target_match
+  # トーナメント生成時に、全試合の「勝者の行き先」(next_match / next_slot)を決めて
+  # 保存する。勝ち上がりの処理(on_match_complete)と、トーナメント表の配置・線の描画
+  # (data-parent-id / data-parent-slot)は、どちらもこの保存値だけを見る。
+  def self.link_matches!(tournament)
+    by_round = tournament.matches.order(:round, :position).group_by(&:round)
 
-    target_match.update!(target_slot => match.winner)
-    target_match.reload
-    if !target_match.completed? && target_match.player1.present? && target_match.player2.present?
-      target_match.update!(status: "ready")
+    by_round.each do |round, round_matches|
+      next_matches = by_round[round + 1]
+      next unless next_matches
+
+      round_matches.each do |match|
+        target_match, target_slot = target_slot_for(tournament, match, round_matches, next_matches)
+        match.update!(next_match: target_match, next_slot: target_slot) if target_match
+      end
     end
   end
 
@@ -74,44 +83,33 @@ class BracketAdvancer
   def self.assign_byes_evenly(round1_matches, round2_matches, byes)
     return if round2_matches.empty? || byes.empty?
 
-    k = round1_matches.size
-    m = round2_matches.size
-    k_left = k / 2
-    m_left = m / 2
+    k_left = round1_matches.size / 2
+    m_left = round2_matches.size / 2
 
     byes_for_left = [ (2 * m_left) - k_left, 0 ].max
     byes_for_left = [ byes_for_left, byes.size ].min
 
-    seat_byes_on_side(round2_matches.first(m_left), k_left, byes.first(byes_for_left))
-    seat_byes_on_side(round2_matches.drop(m_left), k - k_left, byes.drop(byes_for_left))
+    seat_byes_on_side(round2_matches.first(m_left), byes.first(byes_for_left))
+    seat_byes_on_side(round2_matches.drop(m_left), byes.drop(byes_for_left))
   end
 
-  # 片側ぶんの対戦カードへシードを割り振る。1回戦の勝者が入る予定の枠
-  # (round1_groups で決まる、target_slot_for と同じ位置)は空けておき、それ以外の
-  # 枠だけをシードで埋める。こうすることで、1回戦の対戦カード数が2回戦の対戦カード数
-  # 以下(シードが多い)なら対戦カード1つにつき必ず1回戦の勝者が1人だけ入るように
-  # なり、シードは可能な限り1回戦の勝者と当たる(シード同士が対戦するのは、1回戦の
-  # 対戦カード数が2回戦の対戦カード数の2倍を超える、どうしても避けられない場合だけ
-  # になる)。
-  def self.seat_byes_on_side(matches, reserved_for_round1, byes)
+  # 片側ぶんの対戦カードへシードを割り振る。1回戦の勝者が入る予定の枠(link_matches! が
+  # 保存した next_match / next_slot)は空けておき、それ以外の枠だけをシードで埋める。
+  # こうすることで、1回戦の対戦カード数が2回戦の対戦カード数以下(シードが多い)なら
+  # 対戦カード1つにつき必ず1回戦の勝者が1人だけ入るようになり、シードは可能な限り
+  # 1回戦の勝者と当たる(シード同士が対戦するのは、1回戦の対戦カード数が2回戦の
+  # 対戦カード数の2倍を超える、どうしても避けられない場合だけになる)。
+  def self.seat_byes_on_side(matches, byes)
     return if matches.empty? || byes.empty?
 
-    reserved = []
-    round1_groups(reserved_for_round1, matches.size).each_with_index do |indices, match_index|
-      indices.each_with_index do |_, slot_index|
-        reserved << [ match_index, slot_index.zero? ? :player1 : :player2 ]
-      end
+    reserved = Match.where(next_match_id: matches.map(&:id)).pluck(:next_match_id, :next_slot)
+
+    available_slots = matches.product(%w[player1 player2]).reject do |match, slot|
+      reserved.include?([ match.id, slot ])
     end
 
-    available_slots = []
-    matches.each_with_index do |match, index|
-      available_slots << [ match, :player1 ] unless reserved.include?([ index, :player1 ])
-      available_slots << [ match, :player2 ] unless reserved.include?([ index, :player2 ])
-    end
-
-    byes.first(available_slots.size).each_with_index do |bye, i|
-      match, slot = available_slots[i]
-      match.update!(slot => bye)
+    byes.zip(available_slots).each do |bye, (match, slot)|
+      match.update!(slot => bye) if match
     end
 
     matches.each do |match|
