@@ -6,6 +6,8 @@ class TournamentsController < ApplicationController
 
   def index
     @tournaments = Tournament.recent
+    # 大会ごとに数えると問い合わせが大会の数だけ増えるので、まとめて数えておく。
+    @participant_counts = Participant.group(:tournament_id).count
   end
 
   def show

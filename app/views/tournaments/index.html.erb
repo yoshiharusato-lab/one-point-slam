@@ -12,7 +12,7 @@
             </span>
           </div>
           <p class="text-sm text-slate-500 mt-1">
-            参加者 <%= tournament.participants.count %> 人
+            参加者 <%= @participant_counts.fetch(tournament.id, 0) %> 人
           </p>
         <% end %>
       </li>
