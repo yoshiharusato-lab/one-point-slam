@@ -5,13 +5,15 @@ export default class extends Controller {
   static targets = ["source", "content"]
 
   connect() {
+    if (!this.hasSourceTarget) return // 準備中の大会は配信を受け取らない
+
     this.observer = new MutationObserver(() => this.refreshIfConnected())
     this.observer.observe(this.sourceTarget, { attributeFilter: ["connected"] })
     this.refreshIfConnected() // 見張り始める前につながっていた場合
   }
 
   disconnect() {
-    this.observer.disconnect()
+    this.observer?.disconnect()
   }
 
   refreshIfConnected() {
@@ -19,7 +21,7 @@ export default class extends Controller {
   }
 
   refreshIfVisible() {
-    if (document.visibilityState === "visible") this.refresh()
+    if (this.hasSourceTarget && document.visibilityState === "visible") this.refresh()
   }
 
   async refresh() {
@@ -27,7 +29,10 @@ export default class extends Controller {
     if (!response.ok) return
 
     const page = new DOMParser().parseFromString(await response.text(), "text/html")
-    const latest = page.querySelector("#my_match")
-    if (latest) this.contentTarget.innerHTML = latest.innerHTML
+    // 差し替える場所は id で対応させる。
+    this.contentTargets.forEach((content) => {
+      const latest = page.getElementById(content.id)
+      if (latest) content.innerHTML = latest.innerHTML
+    })
   }
 }

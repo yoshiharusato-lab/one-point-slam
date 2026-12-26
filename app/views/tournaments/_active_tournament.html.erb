@@ -1,7 +1,7 @@
 <% unless @tournament.draft? %>
-  <%= turbo_stream_from @tournament %>
+  <%= turbo_stream_from @tournament, data: { live_refresh_target: "source" } %>
 
-  <div id="bracket">
+  <div id="bracket" data-live-refresh-target="content">
     <%= render "tournaments/bracket", tournament: @tournament %>
   </div>
 <% end %>
