@@ -47,6 +47,18 @@ class TournamentBroadcasterTest < ActionDispatch::IntegrationTest
     assert_turbo_stream_broadcasts [ tournament, bystander.user ], count: 0
   end
 
+  # 要素ごと置き換えると id が消えて、2回目以降の配信が届かなくなる。
+  test "broadcasts keep the target elements by updating only their contents" do
+    tournament = start_tournament(4)
+    user = tournament.participants.first.user
+
+    TournamentBroadcaster.new(tournament).call
+
+    streams = capture_turbo_stream_broadcasts(tournament) + capture_turbo_stream_broadcasts([ tournament, user ])
+    assert_equal %w[bracket my_match tournament_status], streams.map { |s| s["target"] }.sort
+    assert_equal [ "update" ], streams.map { |s| s["action"] }.uniq
+  end
+
   private
 
   def start_tournament(size)

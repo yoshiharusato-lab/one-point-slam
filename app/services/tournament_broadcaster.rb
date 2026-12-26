@@ -7,14 +7,14 @@ class TournamentBroadcaster
   def call(match = nil)
     tournament = @tournament.reload
 
-    Turbo::StreamsChannel.broadcast_replace_to(
+    Turbo::StreamsChannel.broadcast_update_to(
       tournament,
       target: "bracket",
       partial: "tournaments/bracket",
       locals: { tournament: tournament, viewing_user: nil }
     )
 
-    Turbo::StreamsChannel.broadcast_replace_to(
+    Turbo::StreamsChannel.broadcast_update_to(
       tournament,
       target: "tournament_status",
       partial: "tournaments/status",
@@ -22,7 +22,7 @@ class TournamentBroadcaster
     )
 
     recipients(match).find_each do |participant|
-      Turbo::StreamsChannel.broadcast_replace_to(
+      Turbo::StreamsChannel.broadcast_update_to(
         [ tournament, participant.user ],
         target: "my_match",
         partial: "tournaments/my_match",
