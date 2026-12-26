@@ -21,16 +21,16 @@
 
   <body class="bg-slate-50 min-h-screen <%= "about-page" if controller_name == "home" && action_name == "about" %>">
     <header class="fixed top-0 inset-x-0 z-50 bg-white border-b border-slate-200 shadow-sm">
-      <nav class="container mx-auto px-5 py-3 flex items-center justify-between overflow-x-auto text-sm">
-        <%= link_to "1 POINT SLAM", about_path, class: "text-lg font-bold text-emerald-700 hover:text-emerald-600 whitespace-nowrap" %>
+      <nav class="container mx-auto px-3 py-2 sm:px-5 sm:py-3 flex items-center justify-between gap-2 overflow-x-auto text-[11px] sm:text-sm">
+        <%= link_to "1 POINT SLAM", about_path, class: "text-sm sm:text-lg font-bold text-emerald-700 hover:text-emerald-600 whitespace-nowrap" %>
 
-        <div class="flex items-center gap-6 whitespace-nowrap">
+        <div class="flex items-center gap-2 sm:gap-6 whitespace-nowrap">
           <% if authenticated? %>
             <%= link_to "🏆 Tournament", tournaments_path, class: nav_link_class(controller_name == "tournaments") %>
             <%= link_to "⚔️ Next Match", my_match_path, class: nav_link_class(controller_name == "home" && action_name == "my_match") %>
             <%= link_to "👥 メンバーリスト", users_path, class: nav_link_class(controller_name == "users" && action_name == "index") %>
             <% if current_user.admin? %>
-              <%= link_to "トーナメント作成", new_tournament_path, class: "px-3 py-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 font-medium whitespace-nowrap" %>
+              <%= link_to "トーナメント作成", new_tournament_path, class: "px-2 py-1 sm:px-3 sm:py-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 font-medium whitespace-nowrap" %>
             <% end %>
             <%= link_to user_path(current_user), class: "#{nav_link_class(controller_name == 'users' && action_name == 'show' && params[:id] == current_user.id.to_s)} inline-flex items-center gap-2" do %>
               <%= user_avatar_tag(current_user, css_class: "avatar avatar--sm", lazy: false) %>
@@ -39,17 +39,17 @@
                 <span class="ml-1 px-2 py-0.5 bg-amber-100 text-amber-800 rounded-full text-xs">管理者</span>
               <% end %>
             <% end %>
-            <%= button_to "ログアウト", session_path, method: :delete, class: "text-slate-500 hover:text-slate-700 bg-transparent", form_class: "ml-3" %>
+            <%= button_to "ログアウト", session_path, method: :delete, class: "text-slate-500 hover:text-slate-700 bg-transparent", form_class: "sm:ml-3" %>
           <% else %>
             <%= link_to "1 POINT SLAMとは", about_path, class: nav_link_class(controller_name == "home" && action_name == "about") %>
             <%= link_to "新規登録", new_registration_path, class: nav_link_class(controller_name == "registrations") %>
-            <%= link_to "ログイン", new_session_path, class: "px-3 py-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 font-medium whitespace-nowrap" %>
+            <%= link_to "ログイン", new_session_path, class: "px-2 py-1 sm:px-3 sm:py-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 font-medium whitespace-nowrap" %>
           <% end %>
         </div>
       </nav>
     </header>
 
-    <main class="mx-auto px-5 py-8 max-w-6xl mt-20">
+    <main class="mx-auto px-5 py-8 max-w-6xl mt-12 sm:mt-20">
       <% if alert = flash[:alert] %>
         <p class="mb-4 py-2 px-4 bg-red-50 text-red-600 rounded-lg border border-red-100"><%= alert %></p>
       <% end %>
