@@ -12,22 +12,6 @@
   margin-right: calc(-47.5vw + 50%);
 }
 
-.tournament-table-header {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 18px;
-}
-
-.tournament-table-header h1 {
-  font-size: 32px;
-  font-weight: 500;
-  color: #2d3133;
-  width: 100%;
-  margin: 0;
-  text-align: center;
-}
-
 .tournament-bracket-wrap {
   position: relative;
   overflow: visible;
@@ -276,27 +260,27 @@ button.player {
   color: #2d3133;
 }
 
+/* スマホでは表全体が画面幅に合わせて縮小されるので、余白と列の間隔を詰めるほど大きく見える。 */
 @media (max-width: 700px) {
   .tournament-bracket-panel {
     width: 100%;
     max-width: 100%;
     margin-left: 0;
     margin-right: 0;
+    padding: 8px 4px;
   }
 
-  .tournament-table-header {
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
+  .tournament-bracket {
+    padding: 8px 4px;
   }
 
   .round {
-    min-width: 180px;
-    margin: 0 32px;
+    min-width: 150px;
+    margin: 0 10px;
   }
 
   .bracket-center .round {
-    min-width: 210px;
+    min-width: 170px;
   }
 
   .champion-player-name {
@@ -306,11 +290,11 @@ button.player {
   .match,
   .round-one-match,
   .round-match {
-    width: 180px;
+    width: 150px;
   }
 
   .final-match {
-    width: 210px;
+    width: 170px;
   }
 }
 
