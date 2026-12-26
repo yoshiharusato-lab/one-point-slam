@@ -31,6 +31,6 @@ class ReportsController < ApplicationController
   end
 
   def broadcast_updates
-    TournamentBroadcaster.new(@match.tournament).call
+    TournamentBroadcaster.new(@match.tournament).call(@match)
   end
 end
