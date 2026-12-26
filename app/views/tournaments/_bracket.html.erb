@@ -15,46 +15,57 @@
     </div>
   <% end %>
 
-  <div class="tournament-bracket-wrap" data-controller="bracket">
-    <svg class="bracket-lines" data-bracket-target="lines"></svg>
+  <div data-controller="bracket">
+    <%# 拡大・縮小はスマホだけで表示する(bracket.css)。 %>
+    <div class="bracket-zoom">
+      <button type="button" data-bracket-target="zoomOut" data-action="bracket#zoomOut" aria-label="表を縮小">−</button>
+      <button type="button" data-action="bracket#zoomReset">全体</button>
+      <button type="button" data-bracket-target="zoomIn" data-action="bracket#zoomIn" aria-label="表を拡大">＋</button>
+    </div>
 
-    <div class="tournament-bracket" data-bracket-target="bracket">
-      <div class="bracket-side bracket-side-left">
-        <% layout[:left].each_with_index do |round_data, i| %>
-          <div class="round" data-side="left">
-            <div class="round-label"><%= round_data[:label] %></div>
-            <div class="matches">
-              <% round_data[:matches].each do |match| %>
-                <%= render "tournaments/bracket_match", match: match, match_class: (i.zero? ? "round-one-match" : "round-match") %>
-              <% end %>
+    <div class="tournament-bracket-wrap" data-bracket-target="viewport" data-action="scroll->bracket#rememberPosition">
+      <div class="bracket-canvas" data-bracket-target="canvas">
+        <svg class="bracket-lines" data-bracket-target="lines"></svg>
+
+        <div class="tournament-bracket" data-bracket-target="bracket">
+          <div class="bracket-side bracket-side-left">
+            <% layout[:left].each_with_index do |round_data, i| %>
+              <div class="round" data-side="left">
+                <div class="round-label"><%= round_data[:label] %></div>
+                <div class="matches">
+                  <% round_data[:matches].each do |match| %>
+                    <%= render "tournaments/bracket_match", match: match, match_class: (i.zero? ? "round-one-match" : "round-match") %>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+
+          <div class="bracket-center">
+            <div class="round" data-side="center">
+              <div class="round-label"><%= layout[:final][:label] %></div>
+              <div class="matches">
+                <% layout[:final][:matches].each do |match| %>
+                  <%= render "tournaments/bracket_match", match: match, match_class: "final-match" %>
+                <% end %>
+              </div>
             </div>
           </div>
-        <% end %>
-      </div>
 
-      <div class="bracket-center">
-        <div class="round" data-side="center">
-          <div class="round-label"><%= layout[:final][:label] %></div>
-          <div class="matches">
-            <% layout[:final][:matches].each do |match| %>
-              <%= render "tournaments/bracket_match", match: match, match_class: "final-match" %>
+          <div class="bracket-side bracket-side-right">
+            <% layout[:right].reverse.each_with_index do |round_data, i| %>
+              <% original_index = layout[:right].length - 1 - i %>
+              <div class="round" data-side="right">
+                <div class="round-label"><%= round_data[:label] %></div>
+                <div class="matches">
+                  <% round_data[:matches].each do |match| %>
+                    <%= render "tournaments/bracket_match", match: match, match_class: (original_index.zero? ? "round-one-match" : "round-match") %>
+                  <% end %>
+                </div>
+              </div>
             <% end %>
           </div>
         </div>
-      </div>
-
-      <div class="bracket-side bracket-side-right">
-        <% layout[:right].reverse.each_with_index do |round_data, i| %>
-          <% original_index = layout[:right].length - 1 - i %>
-          <div class="round" data-side="right">
-            <div class="round-label"><%= round_data[:label] %></div>
-            <div class="matches">
-              <% round_data[:matches].each do |match| %>
-                <%= render "tournaments/bracket_match", match: match, match_class: (original_index.zero? ? "round-one-match" : "round-match") %>
-              <% end %>
-            </div>
-          </div>
-        <% end %>
       </div>
     </div>
   </div>
