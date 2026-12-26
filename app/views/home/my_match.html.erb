@@ -4,9 +4,12 @@
   <p class="text-slate-500 mb-4">
     <%= link_to @tournament.name, tournament_path(@tournament), class: "text-emerald-700 hover:underline font-medium" %>
   </p>
-  <%= turbo_stream_from [ @tournament, current_user ] %>
-  <div id="my_match">
-    <%= render "tournaments/my_match", tournament: @tournament, viewing_user: current_user %>
+  <div data-controller="live-refresh"
+       data-action="visibilitychange@document->live-refresh#refreshIfVisible">
+    <%= turbo_stream_from [ @tournament, current_user ], data: { live_refresh_target: "source" } %>
+    <div id="my_match" data-live-refresh-target="content">
+      <%= render "tournaments/my_match", tournament: @tournament, viewing_user: current_user %>
+    </div>
   </div>
 <% else %>
   <p class="text-slate-500">現在、進行中のトーナメントに参加していません。</p>
