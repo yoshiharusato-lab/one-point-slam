@@ -27,7 +27,7 @@ module BracketHelper
     empty_final = { label: bracket_round_title(1, 1), matches: [] }
     return { left: [], right: [], final: empty_final } if total_rounds.zero?
 
-    avatar_include = { user: { avatar_attachment: :blob } }
+    avatar_include = { user: User::AVATAR_PRELOAD }
     matches_by_round = tournament.matches
       .includes(player1: avatar_include, player2: avatar_include, winner: avatar_include)
       .ordered.group_by(&:round)
@@ -55,7 +55,7 @@ module BracketHelper
 
     link_to user_path(participant.user), class: [ "player", bracket_player_state_class(participant, match) ].reject(&:blank?).join(" ") do
       safe_join([
-        user_avatar_tag(participant.user, css_class: "player-avatar"),
+        user_avatar_tag(participant.user, css_class: "player-avatar", size: :xs),
         content_tag(:span, participant.display_name, class: "player-name")
       ])
     end

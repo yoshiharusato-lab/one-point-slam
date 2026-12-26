@@ -29,7 +29,7 @@
   <section class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm mb-8">
     <h2 class="text-lg font-semibold text-slate-800 mb-4">登録参加者</h2>
     <ul class="grid sm:grid-cols-2 gap-2">
-      <% @tournament.participants.includes(user: { avatar_attachment: :blob }).each do |participant| %>
+      <% @tournament.participants.includes(user: User::AVATAR_PRELOAD).each do |participant| %>
         <li class="flex items-center gap-2 px-3 py-2 bg-slate-50 rounded-lg text-slate-700">
           <%= link_to user_path(participant.user), class: "flex items-center gap-2 hover:text-emerald-700" do %>
             <%= user_avatar_tag(participant.user, css_class: "avatar avatar--sm") %>

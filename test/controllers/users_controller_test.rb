@@ -14,6 +14,38 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to @user
     assert @user.reload.avatar.attached?
+    assert_equal "image/webp", @user.avatar.content_type
+  end
+
+  test "a large avatar is shrunk before saving and shown as a small variant" do
+    sign_in_as @user
+
+    Tempfile.create([ "large", ".png" ]) do |png|
+      Vips::Image.black(2000, 1000).write_to_file(png.path)
+      patch user_path(@user), params: { user: { avatar: Rack::Test::UploadedFile.new(png.path, "image/png") } }
+    end
+
+    image = Vips::Image.new_from_buffer(@user.reload.avatar.download, "")
+    assert_equal [ 512, 256 ], [ image.width, image.height ]
+
+    small = Vips::Image.new_from_buffer(@user.avatar.variant(:sm).processed.image.download, "")
+    assert_equal [ 56, 56 ], [ small.width, small.height ]
+
+    get user_path(@user)
+    assert_select "img.avatar--lg[src*=?]", "representations"
+  end
+
+  test "rejects a broken image file" do
+    sign_in_as @user
+
+    Tempfile.create([ "broken", ".png" ]) do |png|
+      png.write("not really a png")
+      png.flush
+      patch user_path(@user), params: { user: { avatar: Rack::Test::UploadedFile.new(png.path, "image/png") } }
+    end
+
+    assert_redirected_to @user
+    assert_not @user.reload.avatar.attached?
   end
 
   test "a user cannot change someone else's avatar" do

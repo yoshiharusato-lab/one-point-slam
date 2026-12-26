@@ -3,7 +3,15 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :participants, dependent: :destroy
   has_many :tournaments, foreign_key: :creator_id, dependent: :destroy, inverse_of: :creator
-  has_one_attached :avatar
+  # 表示サイズの2倍(高解像度の画面向け)の縮小版。初めて表示するときに作られる。
+  has_one_attached :avatar do |attachable|
+    { xs: 40, sm: 56, md: 88, lg: 192 }.each do |name, px|
+      attachable.variant name, resize_to_fill: [ px, px ], format: :webp, saver: { quality: 80, strip: true }
+    end
+  end
+
+  # 一覧表示で、アバターと作成済みの縮小版をまとめて読み込むための includes 指定。
+  AVATAR_PRELOAD = { avatar_attachment: { blob: { variant_records: { image_attachment: :blob } } } }.freeze
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 
@@ -26,6 +34,23 @@ class User < ApplicationRecord
 
   AVATAR_CONTENT_TYPES = %w[image/png image/jpeg image/gif image/webp].freeze
   AVATAR_MAX_BYTES = 5.megabytes
+  AVATAR_STORED_SIZE = 512
+
+  # アップロードされた画像を、長辺 AVATAR_STORED_SIZE px 以内の WebP にして添付する
+  # (元の大きい画像は保存しない)。小さい画像は拡大しない。GIF は先頭の1コマになる。
+  # 画像として読めないファイルの場合は、添付せず false を返す。
+  def attach_resized_avatar(upload)
+    resized = ImageProcessing::Vips
+      .source(upload.tempfile)
+      .resize_to_limit(AVATAR_STORED_SIZE, AVATAR_STORED_SIZE)
+      .convert("webp")
+      .saver(quality: 85, strip: true)
+      .call
+
+    avatar.attach(io: resized, filename: "#{File.basename(upload.original_filename, ".*")}.webp", content_type: "image/webp")
+  rescue ImageProcessing::Error, Vips::Error
+    false
+  end
 
   def admin?
     admin

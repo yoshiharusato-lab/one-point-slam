@@ -35,14 +35,14 @@
     <p class="my-match-card__round-label"><%= next_match.personal_round_label(participant) %></p>
     <div class="my-match-card__versus">
       <div class="my-match-card__player my-match-card__player--me">
-        <%= user_avatar_tag(participant.user, css_class: "avatar avatar--md my-match-card__player-avatar") %>
+        <%= user_avatar_tag(participant.user, css_class: "avatar avatar--md my-match-card__player-avatar", size: :md) %>
         <%= participant.display_name %>
         <span class="my-match-card__you">あなた</span>
       </div>
       <div class="my-match-card__vs">VS</div>
       <div class="my-match-card__player">
         <% if opponent %>
-          <%= user_avatar_tag(opponent.user, css_class: "avatar avatar--md my-match-card__player-avatar") %>
+          <%= user_avatar_tag(opponent.user, css_class: "avatar avatar--md my-match-card__player-avatar", size: :md) %>
         <% end %>
         <%= opponent&.display_name || "—" %>
       </div>
