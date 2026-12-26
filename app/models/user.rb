@@ -56,6 +56,10 @@ class User < ApplicationRecord
     admin
   end
 
+  def day1_attending_label
+    attendance_label(day1_attending)
+  end
+
   def day2_attending_label
     attendance_label(day2_attending)
   end

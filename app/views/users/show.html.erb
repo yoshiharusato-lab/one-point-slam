@@ -24,14 +24,28 @@
   </div>
 <% end %>
 
-<section class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm mb-6">
+<section class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm mb-6 text-center">
   <h2 class="text-lg font-semibold text-slate-800 mb-4">1 POINT SLAMへの参加確認</h2>
 
   <% if @user == current_user %>
     <%= form_with model: @user, method: :patch, class: "space-y-5" do |form| %>
       <div>
+        <p class="text-sm font-medium text-slate-700 mb-2">1日目参加しますか？</p>
+        <div class="flex justify-center gap-4">
+          <label class="flex items-center gap-2 text-sm text-slate-600">
+            <%= form.radio_button :day1_attending, true, checked: @user.day1_attending == true, class: "text-emerald-600 focus:ring-emerald-500" %>
+            する
+          </label>
+          <label class="flex items-center gap-2 text-sm text-slate-600">
+            <%= form.radio_button :day1_attending, false, checked: @user.day1_attending == false, class: "text-emerald-600 focus:ring-emerald-500" %>
+            しない
+          </label>
+        </div>
+      </div>
+
+      <div>
         <p class="text-sm font-medium text-slate-700 mb-2">2日目参加しますか？</p>
-        <div class="flex gap-4">
+        <div class="flex justify-center gap-4">
           <label class="flex items-center gap-2 text-sm text-slate-600">
             <%= form.radio_button :day2_attending, true, checked: @user.day2_attending == true, class: "text-emerald-600 focus:ring-emerald-500" %>
             する
@@ -45,7 +59,7 @@
 
       <div>
         <p class="text-sm font-medium text-slate-700 mb-2">3日目参加しますか？</p>
-        <div class="flex gap-4">
+        <div class="flex justify-center gap-4">
           <label class="flex items-center gap-2 text-sm text-slate-600">
             <%= form.radio_button :day3_attending, true, checked: @user.day3_attending == true, class: "text-emerald-600 focus:ring-emerald-500" %>
             する
@@ -61,11 +75,15 @@
     <% end %>
   <% else %>
     <dl class="space-y-2 text-sm">
-      <div class="flex items-center gap-2">
+      <div class="flex items-center justify-center gap-2">
+        <dt class="text-slate-500 w-32">1日目参加:</dt>
+        <dd><span class="px-2 py-0.5 rounded-full text-xs <%= attendance_badge_class(@user.day1_attending) %>"><%= @user.day1_attending_label %></span></dd>
+      </div>
+      <div class="flex items-center justify-center gap-2">
         <dt class="text-slate-500 w-32">2日目参加:</dt>
         <dd><span class="px-2 py-0.5 rounded-full text-xs <%= attendance_badge_class(@user.day2_attending) %>"><%= @user.day2_attending_label %></span></dd>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center justify-center gap-2">
         <dt class="text-slate-500 w-32">3日目参加:</dt>
         <dd><span class="px-2 py-0.5 rounded-full text-xs <%= attendance_badge_class(@user.day3_attending) %>"><%= @user.day3_attending_label %></span></dd>
       </div>

@@ -67,6 +67,18 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_not @user.reload.avatar.attached?
   end
 
+  test "a user can answer the day 1 attendance" do
+    sign_in_as @user
+
+    patch user_path(@user), params: { user: { day1_attending: "true" } }
+
+    assert_redirected_to @user
+    assert_equal true, @user.reload.day1_attending
+
+    get user_path(@user)
+    assert_select "input[name=?][value=true][checked]", "user[day1_attending]"
+  end
+
   test "戦績 excludes tournaments that haven't started yet" do
     admin = User.create!(name: "10 admin", email_address: "uc-admin@student.gs.chiba-u.jp", password: "password123", admin: true)
     draft_tournament = admin.tournaments.create!(name: "Draft", status: "draft")
