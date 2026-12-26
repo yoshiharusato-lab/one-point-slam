@@ -36,7 +36,7 @@ class UsersController < ApplicationController
   end
 
   def profile_params
-    params.require(:user).permit(:day2_attending, :day3_attending)
+    params.require(:user).permit(:day1_attending, :day2_attending, :day3_attending)
   end
 
   def valid_avatar?(avatar)

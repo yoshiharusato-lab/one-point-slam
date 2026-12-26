@@ -19,13 +19,14 @@
       <p class="block text-sm font-medium text-slate-700">参加者を選択（2人以上）</p>
       <div class="flex gap-1.5">
         <button type="button" data-filter-value="all" data-participant-filter-target="filterButton" data-action="participant-filter#filter" class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-600 text-white">全員</button>
+        <button type="button" data-filter-value="day1" data-participant-filter-target="filterButton" data-action="participant-filter#filter" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">1日目参加</button>
         <button type="button" data-filter-value="day2" data-participant-filter-target="filterButton" data-action="participant-filter#filter" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">2日目参加</button>
         <button type="button" data-filter-value="day3" data-participant-filter-target="filterButton" data-action="participant-filter#filter" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">3日目参加</button>
       </div>
     </div>
     <div class="bg-white border border-slate-200 rounded-lg p-4 max-h-64 overflow-y-auto space-y-2">
       <% users.each do |user| %>
-        <label class="flex items-center gap-3 p-2 rounded hover:bg-slate-50 cursor-pointer" data-participant-filter-target="row" data-day2="<%= user.day2_attending? %>" data-day3="<%= user.day3_attending? %>">
+        <label class="flex items-center gap-3 p-2 rounded hover:bg-slate-50 cursor-pointer" data-participant-filter-target="row" data-day1="<%= user.day1_attending? %>" data-day2="<%= user.day2_attending? %>" data-day3="<%= user.day3_attending? %>">
           <%= check_box_tag "participant_user_ids[]", user.id, tournament.participants.any? { |p| p.user_id == user.id }, class: "rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" %>
           <span class="font-medium text-slate-800"><%= user.name %></span>
           <% attendance_labels(user).each do |label| %>

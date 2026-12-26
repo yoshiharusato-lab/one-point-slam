@@ -47,6 +47,7 @@ module ApplicationHelper
   # 大会作成時のユーザー一覧に出す、参加を選んだ日程だけのラベル
   def attendance_labels(user)
     [
+      ("1日目" if user.day1_attending?),
       ("2日目" if user.day2_attending?),
       ("3日目" if user.day3_attending?)
     ].compact
