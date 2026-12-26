@@ -8,11 +8,18 @@ import { Controller } from "@hotwired/stimulus"
 const BOX_H = 34 // 選手1人ぶんの枠の高さ(CSSの .player の min-height と合わせる)
 const SLOT_GAP = 10 // 同じ対戦カードの2枠の間隔
 const MATCH_GAP = 26 // 対戦カード同士の間隔
+const ZOOM_LEVELS = [ 1, 1.5, 2, 3 ] // 1 = 表全体が画面幅に収まる大きさ
+const PHONE_QUERY = "(max-width: 700px)" // 拡大ボタンを出す幅(bracket.css と合わせる)
+
+// ページごとの拡大率と見ていた位置。試合結果の配信で表が差し替わっても引き継ぐ。
+const views = new Map()
 
 export default class extends Controller {
-  static targets = ["bracket", "lines"]
+  static targets = ["bracket", "lines", "viewport", "canvas", "zoomIn", "zoomOut"]
 
   connect() {
+    this.view = views.get(window.location.pathname) ?? { zoom: 1, center: 0.5 }
+    views.set(window.location.pathname, this.view)
     this.alignAndDraw = this.alignAndDraw.bind(this)
     this.alignAndDraw()
     requestAnimationFrame(this.alignAndDraw)
@@ -21,6 +28,33 @@ export default class extends Controller {
 
   disconnect() {
     window.removeEventListener("resize", this.alignAndDraw)
+  }
+
+  zoomIn() {
+    this.setZoom(ZOOM_LEVELS[ZOOM_LEVELS.indexOf(this.view.zoom) + 1])
+  }
+
+  zoomOut() {
+    this.setZoom(ZOOM_LEVELS[ZOOM_LEVELS.indexOf(this.view.zoom) - 1])
+  }
+
+  zoomReset() {
+    this.setZoom(1)
+  }
+
+  setZoom(zoom) {
+    if (zoom === undefined) return
+
+    this.view.zoom = zoom
+    this.alignAndDraw()
+  }
+
+  // 横方向のどのあたりを見ているか(0〜1)を覚えておく。
+  rememberPosition() {
+    const viewport = this.viewportTarget
+    if (viewport.scrollWidth > viewport.clientWidth) {
+      this.view.center = (viewport.scrollLeft + viewport.clientWidth / 2) / viewport.scrollWidth
+    }
   }
 
   alignAndDraw() {
@@ -93,7 +127,7 @@ export default class extends Controller {
     const svg = this.linesTarget
     while (svg.firstChild) svg.removeChild(svg.firstChild)
 
-    const wrapRect = this.element.getBoundingClientRect()
+    const wrapRect = this.canvasTarget.getBoundingClientRect()
     svg.setAttribute("width", wrapRect.width)
     svg.setAttribute("height", wrapRect.height)
     svg.style.width = `${wrapRect.width}px`
@@ -151,20 +185,31 @@ export default class extends Controller {
     svg.appendChild(line)
   }
 
+  // 表を「画面幅に収まる倍率 × 選んだ拡大率」で表示する。拡大ではみ出した分は、
+  // viewport の中を横スクロールして見る。線は canvas 内に描くので一緒に動く。
   fitBracketScale() {
     const bracket = this.bracketTarget
+    const canvas = this.canvasTarget
+    const viewport = this.viewportTarget
+    const zoom = window.matchMedia(PHONE_QUERY).matches ? this.view.zoom : 1
+    const center = this.view.center
 
     bracket.style.transform = ""
-    void bracket.offsetWidth
+    const wrapWidth = viewport.clientWidth
+    const naturalWidth = bracket.offsetWidth
+    const naturalHeight = bracket.offsetHeight
 
-    const wrapWidth = this.element.getBoundingClientRect().width || this.element.clientWidth
-    const naturalWidth = bracket.scrollWidth
-    const naturalHeight = bracket.scrollHeight
+    const fit = wrapWidth > 0 && naturalWidth > wrapWidth ? wrapWidth / naturalWidth : 1
+    const scale = fit * zoom
+    const width = Math.max(wrapWidth, naturalWidth * scale)
 
-    const scale = wrapWidth > 0 && naturalWidth > wrapWidth ? wrapWidth / naturalWidth : 1
+    canvas.style.width = `${width}px`
+    canvas.style.height = `${naturalHeight * scale + 40}px`
+    bracket.style.left = `${(width - naturalWidth * scale) / 2}px`
     bracket.style.transform = `scale(${scale})`
+    viewport.scrollLeft = center * width - wrapWidth / 2
 
-    const visualHeight = naturalHeight * scale
-    this.element.style.height = `${visualHeight + 40}px`
+    this.zoomOutTarget.disabled = this.view.zoom === ZOOM_LEVELS[0]
+    this.zoomInTarget.disabled = this.view.zoom === ZOOM_LEVELS[ZOOM_LEVELS.length - 1]
   }
 }
