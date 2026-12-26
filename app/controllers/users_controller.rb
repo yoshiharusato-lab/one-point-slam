@@ -2,7 +2,7 @@ class UsersController < ApplicationController
   before_action :set_user, only: %i[ show update ]
 
   def index
-    @users = User.participants.with_attached_avatar.order(:name)
+    @users = User.participants.includes(User::AVATAR_PRELOAD).order(:name)
   end
 
   def show
@@ -20,7 +20,7 @@ class UsersController < ApplicationController
     end
 
     avatar = params.dig(:user, :avatar)
-    if avatar.present? && !valid_avatar?(avatar)
+    if avatar.present? && !(valid_avatar?(avatar) && @user.attach_resized_avatar(avatar))
       redirect_to @user, alert: "画像ファイル(PNG/JPEG/GIF/WEBP、5MB以内)を選んでください"
       return
     end
@@ -36,7 +36,7 @@ class UsersController < ApplicationController
   end
 
   def profile_params
-    params.require(:user).permit(:avatar, :day2_attending, :day3_attending)
+    params.require(:user).permit(:day2_attending, :day3_attending)
   end
 
   def valid_avatar?(avatar)

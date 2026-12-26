@@ -23,13 +23,16 @@ module ApplicationHelper
   end
 
   # avatar が未設定の場合は共通のデフォルト画像を表示する。
-  # (この環境には画像変換ライブラリ(libvips等)が無いため、variantでのリサイズはせず
-  #  元画像をそのまま出し、表示サイズはCSS側の width/height/object-fit で揃えている)
-  def user_avatar_tag(user, css_class: "avatar", html_options: {})
+  # size は User の縮小版の名前(:xs, :sm, :md, :lg)。最初から見えている画像は lazy: false にする。
+  def user_avatar_tag(user, css_class: "avatar", size: :sm, lazy: true, html_options: {})
+    options = html_options.merge(class: css_class, alt: user&.name.to_s)
+    options[:loading] = "lazy" if lazy
+
     if user&.avatar&.attached?
-      image_tag user.avatar, **html_options.merge(class: css_class, alt: user.name)
+      # 縮小版を作れない形式のファイルは、元のまま表示する。
+      image_tag(user.avatar.variable? ? user.avatar.variant(size) : user.avatar, **options)
     else
-      image_tag "default_avatar.jpg", **html_options.merge(class: css_class, alt: user&.name.to_s)
+      image_tag "default_avatar.jpg", **options
     end
   end
 
