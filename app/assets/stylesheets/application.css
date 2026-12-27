@@ -20,6 +20,9 @@
 .avatar--sm {
   width: 28px;
   height: 28px;
+  /* Tailwind の max-width: 100% があると、Safari などで幅が 0 と数えられ、名前がはみ出すことがある。 */
+  min-width: 28px;
+  max-width: none;
 }
 
 .avatar--md {
