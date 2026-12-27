@@ -24,7 +24,7 @@
       <nav class="container mx-auto px-3 py-2 sm:px-5 sm:py-3 flex items-center justify-between gap-2 overflow-x-auto text-[11px] sm:text-sm">
         <%= link_to "1 POINT SLAM", about_path, class: "text-sm sm:text-lg font-bold text-emerald-700 hover:text-emerald-600 whitespace-nowrap" %>
 
-        <div class="flex items-center gap-2 sm:gap-6 whitespace-nowrap">
+        <div class="flex shrink-0 items-center gap-2 sm:gap-6 whitespace-nowrap">
           <% if authenticated? %>
             <%= link_to "🏆 Tournament", tournaments_path, class: nav_link_class(controller_name == "tournaments") %>
             <%= link_to "⚔️ Next Match", my_match_path, class: nav_link_class(controller_name == "home" && action_name == "my_match") %>
