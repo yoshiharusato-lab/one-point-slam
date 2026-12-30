@@ -38,5 +38,8 @@ module OnePointSlam
 
     # Don't generate system test files.
     config.generators.system_tests = nil
+
+    # 画像は、期限付きの住所へ転送せず、アプリが固定の住所で直接配る(ブラウザが長く保存できる)。
+    config.active_storage.resolve_model_to_route = :rails_storage_proxy
   end
 end
