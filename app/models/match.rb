@@ -62,6 +62,19 @@ class Match < ApplicationRecord
     end
   end
 
+  # 勝者を確定して次の試合へ進める。両者の報告が一致したときと、管理者の報告で使う。
+  # with_lock は最新の状態を読み直すので、すでに確定した試合を上書きしない。
+  def decide!(winner_participant)
+    with_lock do
+      raise ArgumentError, "この試合は確定済みか、まだ開始できません" unless playable?
+      raise ArgumentError, "勝者は試合の参加者である必要があります" unless [ player1, player2 ].include?(winner_participant)
+
+      update!(winner: winner_participant, status: "completed")
+      BracketAdvancer.on_match_complete(self)
+      tournament.update!(status: "completed") if final_match? && tournament.champion.present?
+    end
+  end
+
   def mismatched_reports?
     votes = reports.pluck(:reporter_id, :chosen_winner_id).to_h
     votes.key?(player1_id) && votes.key?(player2_id) && votes[player1_id] != votes[player2_id]
@@ -96,10 +109,7 @@ class Match < ApplicationRecord
     return unless votes.key?(player1_id) && votes.key?(player2_id)
     return unless votes[player1_id] == votes[player2_id]
 
-    winner_participant = votes[player1_id] == player1_id ? player1 : player2
-    update!(winner: winner_participant, status: "completed")
-    BracketAdvancer.on_match_complete(self)
-    tournament.update!(status: "completed") if final_match? && tournament.champion.present?
+    decide!(votes[player1_id] == player1_id ? player1 : player2)
   end
 
   def final_match?
