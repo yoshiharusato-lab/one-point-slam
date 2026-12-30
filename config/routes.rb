@@ -10,7 +10,10 @@ Rails.application.routes.draw do
 
   resources :matches, only: [] do
     resource :report, only: %i[ create ]
+    resource :result, only: %i[ create ]
   end
+
+  get "results" => "results#index", as: :results
 
   resources :users, only: %i[ index show update ]
 

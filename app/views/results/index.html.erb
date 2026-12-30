@@ -1,0 +1,33 @@
+<h1 class="text-2xl font-bold text-slate-800 text-center mb-2">勝敗報告</h1>
+
+<% if @tournament.nil? %>
+  <p class="text-center text-slate-500">進行中のトーナメントはありません。</p>
+<% else %>
+  <p class="text-center text-slate-600 mb-6"><%= link_to @tournament.name, @tournament, class: "font-bold text-emerald-700 hover:underline" %></p>
+
+  <% if @matches.empty? %>
+    <p class="text-center text-slate-500">今、報告できる試合はありません。</p>
+  <% end %>
+
+  <div class="space-y-4">
+    <% @matches.each do |match| %>
+      <%# .my-match-card が余白を指定しているので、間隔は外側の div につける。 %>
+      <div><div class="my-match-card">
+        <p class="my-match-card__round-label"><%= match.round_label %></p>
+        <p class="my-match-card__action-hint">勝った方を押すと、すぐに確定します</p>
+        <div class="my-match-card__actions">
+          <% [ match.player1, match.player2 ].each do |player| %>
+            <%= button_to player.display_name,
+                  match_result_path(match),
+                  params: { winner_id: player.id },
+                  class: "my-match-card__btn",
+                  form: { data: { turbo_confirm: "#{player.display_name}の勝ちで確定しますか？(取り消せません)" } } %>
+          <% end %>
+        </div>
+        <% if match.mismatched_reports? %>
+          <p class="my-match-card__sub mt-2 text-red-600">選手の報告が食い違っています</p>
+        <% end %>
+      </div></div>
+    <% end %>
+  </div>
+<% end %>

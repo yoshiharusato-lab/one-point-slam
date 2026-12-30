@@ -30,6 +30,7 @@
             <%= link_to "⚔️ Next Match", my_match_path, class: nav_link_class(controller_name == "home" && action_name == "my_match") %>
             <%= link_to "👥 メンバーリスト", users_path, class: nav_link_class(controller_name == "users" && action_name == "index") %>
             <% if current_user.admin? %>
+              <%= link_to "📝 勝敗報告", results_path, class: nav_link_class(controller_name == "results") %>
               <%= link_to "トーナメント作成", new_tournament_path, class: "px-2 py-1 sm:px-3 sm:py-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 font-medium whitespace-nowrap" %>
             <% end %>
             <%= link_to user_path(current_user), class: "#{nav_link_class(controller_name == 'users' && action_name == 'show' && params[:id] == current_user.id.to_s)} inline-flex items-center gap-2" do %>
