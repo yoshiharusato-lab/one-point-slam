@@ -84,13 +84,27 @@ export default class extends Controller {
     const column = match.closest(".round")
     const ys = [ 0, 1 ].map((slot) => {
       const feeder = feeders[match.dataset.matchId]?.[slot]
+      const start = tree.placed.length
       const exitY = feeder ? this.layout(feeder, feeders, tree) : -Infinity
       const y = Math.max(exitY, (tree.nextTop.get(column) ?? 0) + BOX_H / 2)
+      // 枠が勝ち上がり元より下になったら、元の試合(さらに手前も)を同じだけ下げて中心を合わせる。
+      if (feeder && y > exitY) this.shiftDown(tree, start, y - exitY)
       tree.nextTop.set(column, y + BOX_H / 2 + (slot === 0 ? SLOT_GAP : MATCH_GAP))
       return y
     })
     tree.placed.push([ match, ys[0], ys[1] ])
     return (ys[0] + ys[1]) / 2
+  }
+
+  // tree.placed の start 番目以降の試合を dy だけ下げ、その列の次に置ける位置も更新する。
+  shiftDown(tree, start, dy) {
+    for (let i = start; i < tree.placed.length; i++) {
+      const [ match, y0, y1 ] = tree.placed[i]
+      tree.placed[i] = [ match, y0 + dy, y1 + dy ]
+
+      const column = match.closest(".round")
+      tree.nextTop.set(column, Math.max(tree.nextTop.get(column), y1 + dy + BOX_H / 2 + MATCH_GAP))
+    }
   }
 
   // 決勝の上枠・下枠に入る側(左・右)の木を、「その側の最後の勝者が出るYが、決勝の
