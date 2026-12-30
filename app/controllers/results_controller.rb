@@ -8,7 +8,7 @@ class ResultsController < ApplicationController
     return unless @tournament
 
     @matches = @tournament.matches.where(status: "ready").ordered
-      .includes(:reports, player1: :user, player2: :user)
+      .includes(:reports, player1: { user: User::AVATAR_PRELOAD }, player2: { user: User::AVATAR_PRELOAD })
   end
 
   def create

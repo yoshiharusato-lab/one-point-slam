@@ -14,14 +14,16 @@
       <%# .my-match-card が余白を指定しているので、間隔は外側の div につける。 %>
       <div><div class="my-match-card">
         <p class="my-match-card__round-label"><%= match.round_label %></p>
-        <p class="my-match-card__action-hint">勝った方を押すと、すぐに確定します</p>
-        <div class="my-match-card__actions">
+        <p class="my-match-card__action-hint">勝った方を押すとすぐに確定します</p>
+        <div class="my-match-card__actions flex-col">
           <% [ match.player1, match.player2 ].each do |player| %>
-            <%= button_to player.display_name,
-                  match_result_path(match),
+            <%= button_to match_result_path(match),
                   params: { winner_id: player.id },
-                  class: "my-match-card__btn",
-                  form: { data: { turbo_confirm: "#{player.display_name}の勝ちで確定しますか？(取り消せません)" } } %>
+                  class: "my-match-card__btn w-full inline-flex items-center justify-center gap-2",
+                  form: { data: { turbo_confirm: "#{player.display_name}の勝ちで確定しますか？(取り消せません)" } } do %>
+              <%= user_avatar_tag(player.user, css_class: "avatar avatar--sm") %>
+              <%= player.display_name %>
+            <% end %>
           <% end %>
         </div>
         <% if match.mismatched_reports? %>
