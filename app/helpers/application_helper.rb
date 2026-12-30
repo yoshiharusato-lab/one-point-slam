@@ -19,7 +19,7 @@ module ApplicationHelper
 
   # 今開いているページに対応するヘッダーリンクだけ見た目を変える。
   def nav_link_class(active)
-    active ? "text-emerald-700 font-semibold whitespace-nowrap" : "text-slate-600 hover:text-slate-900 whitespace-nowrap"
+    active ? "nav-link is-active" : "nav-link"
   end
 
   # avatar が未設定の場合は共通のデフォルト画像を表示する。

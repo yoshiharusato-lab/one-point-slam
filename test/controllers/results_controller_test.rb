@@ -19,6 +19,7 @@ class ResultsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a", text: "RS"
     assert_select ".my-match-card", 2
     assert_select ".my-match-card__btn img.avatar--sm", 4
+    assert_select ".my-match-card__round-label", text: "準決勝", count: 2
   end
 
   test "an admin decides a match and the winner advances" do

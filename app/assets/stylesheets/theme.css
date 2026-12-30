@@ -1,0 +1,157 @@
+/* サイト全体の見た目(大会ポスター風): 深いコートの緑、ボールの黄色、白いライン。
+   レイヤーに入れていないので、Tailwind の指定より優先される。 */
+:root {
+  --court: #0c3b2c;
+  --ball: #d8f23c;
+  --line: rgba(255, 255, 255, 0.35);
+}
+
+body {
+  background-color: var(--court);
+  font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}
+
+/* ヘッダー */
+.site-header {
+  background: var(--court);
+  border-bottom: 3px solid #fff;
+}
+
+.site-logo {
+  font-family: "Anton", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-weight: 400;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.site-logo em {
+  font-style: normal;
+  color: var(--ball);
+}
+
+.nav-link {
+  color: #fff;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.nav-link:hover,
+.nav-link.is-active {
+  color: var(--ball);
+}
+
+.nav-link.is-active {
+  border-bottom: 2px solid var(--ball);
+}
+
+/* 緑の背景に直接のる見出しと文章 */
+.page-title {
+  color: #fff;
+  font-weight: 900;
+  padding-bottom: 12px;
+  border-bottom: 3px solid #fff;
+}
+
+/* 背景色を持つラベル(「準備中」など)は、元の文字色のままにする。 */
+.on-court,
+.on-court .text-slate-500:not([class*="bg-"]),
+.on-court .text-slate-600:not([class*="bg-"]),
+.on-court .text-slate-800:not([class*="bg-"]) {
+  color: #fff;
+}
+
+.on-court a:hover {
+  color: var(--ball);
+}
+
+/* 入力欄などを置く白い面 */
+.panel {
+  background: #fff;
+  padding: 24px 20px;
+}
+
+/* 角は直角、影はなし */
+.rounded,
+.rounded-lg,
+.rounded-xl,
+.rounded-full {
+  border-radius: 2px;
+}
+
+.shadow-sm {
+  box-shadow: none;
+}
+
+/* 主なボタンはボールの黄色 */
+.bg-emerald-600 {
+  background-color: var(--ball);
+  color: var(--court);
+  font-weight: 900;
+}
+
+.bg-emerald-600:hover {
+  background-color: #c6e02a;
+}
+
+.text-emerald-700,
+.text-emerald-600 {
+  color: var(--court);
+}
+
+/* 自分の対戦カードと勝敗報告 */
+.my-match-card {
+  border: 0;
+  border-top: 6px solid var(--ball);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.my-match-card__player,
+.my-match-card__btn {
+  border-color: var(--court);
+  border-radius: 2px;
+  color: var(--court);
+}
+
+.my-match-card__player--me,
+.my-match-card__btn--selected {
+  background: #f3fbc4;
+}
+
+.my-match-card__btn:hover {
+  background: var(--ball);
+  border-color: var(--court);
+}
+
+.my-match-card__round-label,
+.my-match-card__action-hint,
+.my-match-card__you,
+.my-match-card__result--win .my-match-card__headline {
+  color: var(--court);
+}
+
+/* トーナメント表 */
+.tournament-bracket-panel {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.round-label {
+  color: var(--court);
+  font-weight: 900;
+}
+
+.tournament-champion-banner {
+  background: var(--court);
+  border: 0;
+  border-radius: 0;
+}
+
+.champion-label {
+  color: var(--ball);
+  font-weight: 900;
+}
+
+.champion-player-name {
+  color: #fff;
+}

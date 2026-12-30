@@ -1,19 +1,19 @@
-<h1 class="text-2xl font-bold text-slate-800 text-center mb-2">勝敗報告</h1>
+<h1 class="page-title text-2xl text-center mb-4">勝敗報告</h1>
 
 <% if @tournament.nil? %>
-  <p class="text-center text-slate-500">進行中のトーナメントはありません。</p>
+  <p class="on-court text-center">進行中のトーナメントはありません。</p>
 <% else %>
-  <p class="text-center text-slate-600 mb-6"><%= link_to @tournament.name, @tournament, class: "font-bold text-emerald-700 hover:underline" %></p>
+  <p class="on-court text-center mb-6"><%= link_to @tournament.name, @tournament, class: "font-bold hover:underline" %></p>
 
   <% if @matches.empty? %>
-    <p class="text-center text-slate-500">今、報告できる試合はありません。</p>
+    <p class="on-court text-center">今、報告できる試合はありません。</p>
   <% end %>
 
   <div class="space-y-4">
     <% @matches.each do |match| %>
       <%# .my-match-card が余白を指定しているので、間隔は外側の div につける。 %>
       <div><div class="my-match-card">
-        <p class="my-match-card__round-label"><%= match.round_label %></p>
+        <p class="my-match-card__round-label"><%= bracket_round_title(match.round, @tournament.round_count) %></p>
         <p class="my-match-card__action-hint">勝った方を押すとすぐに確定します</p>
         <div class="my-match-card__actions flex-col">
           <% [ match.player1, match.player2 ].each do |player| %>

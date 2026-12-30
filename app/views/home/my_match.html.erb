@@ -1,8 +1,8 @@
-<h1 class="text-2xl font-bold text-slate-800 mb-6">次の試合</h1>
+<h1 class="page-title text-2xl text-center mb-6">次の試合</h1>
 
 <% if @tournament %>
-  <p class="text-slate-500 mb-4">
-    <%= link_to @tournament.name, tournament_path(@tournament), class: "text-emerald-700 hover:underline font-medium" %>
+  <p class="on-court mb-4">
+    <%= link_to @tournament.name, tournament_path(@tournament), class: "hover:underline font-bold" %>
   </p>
   <div data-controller="live-refresh"
        data-action="visibilitychange@document->live-refresh#refreshIfVisible">
@@ -12,5 +12,5 @@
     </div>
   </div>
 <% else %>
-  <p class="text-slate-500">現在、進行中のトーナメントに参加していません。</p>
+  <p class="on-court">現在、進行中のトーナメントに参加していません。</p>
 <% end %>
