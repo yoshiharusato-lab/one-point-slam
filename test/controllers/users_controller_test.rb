@@ -32,7 +32,13 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ 56, 56 ], [ small.width, small.height ]
 
     get user_path(@user)
-    assert_select "img.avatar--lg[src*=?]", "representations"
+    assert_select "img.avatar--lg[src*=?]", "representations/proxy"
+
+    # 転送せずに画像そのものを返し、ブラウザに長く保存させる。
+    get css_select("img.avatar--lg").first["src"]
+    assert_response :success
+    assert_equal "image/webp", response.media_type
+    assert_match "max-age=31556952", response.headers["Cache-Control"]
   end
 
   test "rejects a broken image file" do
