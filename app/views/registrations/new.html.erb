@@ -1,7 +1,7 @@
 <div class="max-w-md mx-auto">
-  <h1 class="text-3xl font-bold text-slate-800 mb-6">新規登録</h1>
+  <h1 class="page-title text-3xl mb-6">新規登録</h1>
 
-  <%= form_with model: @user, url: registration_path, class: "space-y-5" do |form| %>
+  <%= form_with model: @user, url: registration_path, class: "panel space-y-5" do |form| %>
     <% if @user.errors.any? %>
       <div class="p-4 bg-red-50 text-red-600 rounded-lg border border-red-100">
         <ul class="list-disc list-inside">

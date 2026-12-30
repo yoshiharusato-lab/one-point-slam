@@ -1,4 +1,4 @@
-<%= form_with model: tournament, class: "space-y-6 max-w-2xl" do |form| %>
+<%= form_with model: tournament, class: "panel space-y-6 max-w-2xl" do |form| %>
   <% if tournament.errors.any? %>
     <div class="p-4 bg-red-50 text-red-600 rounded-lg border border-red-100">
       <ul class="list-disc list-inside">
@@ -15,13 +15,13 @@
   </div>
 
   <div data-controller="participant-filter">
-    <div class="flex items-center justify-between mb-2">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
       <p class="block text-sm font-medium text-slate-700">参加者を選択（2人以上）</p>
       <div class="flex gap-1.5">
-        <button type="button" data-filter-value="all" data-participant-filter-target="filterButton" data-action="participant-filter#filter" class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-600 text-white">全員</button>
-        <button type="button" data-filter-value="day1" data-participant-filter-target="filterButton" data-action="participant-filter#filter" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">1日目参加</button>
-        <button type="button" data-filter-value="day2" data-participant-filter-target="filterButton" data-action="participant-filter#filter" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">2日目参加</button>
-        <button type="button" data-filter-value="day3" data-participant-filter-target="filterButton" data-action="participant-filter#filter" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">3日目参加</button>
+        <button type="button" data-filter-value="all" data-participant-filter-target="filterButton" data-action="participant-filter#filter" class="whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-600 text-white">全員</button>
+        <button type="button" data-filter-value="day1" data-participant-filter-target="filterButton" data-action="participant-filter#filter" class="whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">1日目参加</button>
+        <button type="button" data-filter-value="day2" data-participant-filter-target="filterButton" data-action="participant-filter#filter" class="whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">2日目参加</button>
+        <button type="button" data-filter-value="day3" data-participant-filter-target="filterButton" data-action="participant-filter#filter" class="whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">3日目参加</button>
       </div>
     </div>
     <div class="bg-white border border-slate-200 rounded-lg p-4 max-h-64 overflow-y-auto space-y-2">

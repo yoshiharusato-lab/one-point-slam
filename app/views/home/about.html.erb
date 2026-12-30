@@ -1,115 +1,88 @@
 <style>
-  body.about-page {
-    background-color: #9acd32;
+  /* 色とフォントは theme.css で指定している。 */
+    .ops {
+    color: #fff;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 0 40px;
   }
-  .ops-container {
-    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-    color: #222;
-    display: flex;
-    justify-content: center;
-    padding: 40px 0;
-    min-height: calc(100vh - 64px);
+  .ops-hero {
+    border-bottom: 3px solid #fff;
+    padding-bottom: 28px;
   }
-  .ops-inner {
-    width: 100%;
-    max-width: 680px;
-    padding: 40px 32px;
-    background-color: rgba(255,255,255,0.75);
-    border-radius: 8px;
+  .ops-hero h1 {
+    font-size: clamp(64px, 17vw, 148px);
+    line-height: 0.95;
+    font-weight: 400;
   }
-  .ops-header h1 {
-    margin: 8px 0 4px;
-    font-size: 28px;
+  .ops-logo {
+    display: block;
+    font-family: "Anton", "Hiragino Kaku Gothic ProN", sans-serif;
+    letter-spacing: 0.01em;
   }
-  .ops-header p {
-    margin: 0 0 32px;
+  .ops-logo em {
+    font-style: normal;
+    color: var(--ball);
+  }
+  .ops-hero-sub {
+    display: block;
+    margin-top: 12px;
     font-size: 18px;
-    opacity: 0.85;
+    font-weight: 900;
+    letter-spacing: 0.2em;
+    line-height: 1.5;
   }
-  .ops-tagline {
-    display: inline-block;
-    margin: 4px 0 32px;
-    padding: 8px 18px;
-    font-size: 22px;
-    font-weight: 800;
-    color: #000;
-    background: rgba(230, 57, 70, 0.09);
-    border-radius: 999px;
-  }
-  .ops-section {
-    margin-bottom: 28px;
-  }
-  .ops-section h2 {
-    font-size: 18px;
-    margin: 0 0 10px;
-  }
-  .ops-rule-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-  .ops-rule-list li {
-    margin-bottom: 8px;
-    font-size: 18px;
+  .ops-lead {
+    margin-top: 16px;
+    font-size: clamp(17px, 4.6vw, 26px);
+    font-weight: 900;
     line-height: 1.6;
   }
-  .ops-episode p,
-  .ops-section p {
-    font-size: 18px;
-    line-height: 1.8;
-    margin: 0;
+  .ops-lead strong {
+    color: var(--ball);
+    font-weight: 900;
   }
-  .ops-fun-list {
+  .ops-rules {
+    margin-top: 48px;
+  }
+  .ops-rules h2 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--ball);
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .ops-rules ol {
     list-style: none;
-    padding: 0;
     margin: 0;
+    padding: 0;
+    counter-reset: rule;
   }
-  .ops-fun-list li {
-    font-size: 18px;
-    line-height: 1.8;
-    margin-bottom: 6px;
+  .ops-rules li {
+    counter-increment: rule;
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: clamp(16px, 4.2vw, 21px);
+    font-weight: 700;
+    line-height: 1.6;
+    text-wrap: balance; /* 1文字だけが次の行に落ちないようにする */
   }
-  /* ルール説明を強調 */
-  .ops-highlight {
-    padding: 18px 22px;
-    background: rgba(230, 57, 70, 0.07);
-    border-left: 4px solid #e63946;
-    border-radius: 4px;
-  }
-  .ops-highlight h2 {
-    font-size: 23px;
-    font-weight: 800;
-    color: #e63946;
-  }
-  .ops-highlight .ops-rule-list li {
-    font-size: 20px;
-    font-weight: 600;
-  }
-  /* 補足的な内容は控えめに(ops-header pと同じ扱い) */
-  .ops-subtle {
-    opacity: 0.85;
-  }
-  .ops-subtle h2 {
-    font-size: 15px;
-    font-weight: 600;
-  }
-  .ops-subtle p,
-  .ops-subtle .ops-fun-list li {
-    font-size: 15px;
-  }
-  .ops-footer-note {
-    font-size: 18px;
-    font-weight: bold;
-    color: #e63946;
-    opacity: 1;
-    text-align: center;
-    margin-top: 32px;
+  .ops-rules li::before {
+    content: counter(rule, decimal-leading-zero);
+    font-family: "Anton", sans-serif;
+    font-size: 36px;
+    line-height: 1;
+    color: var(--ball);
   }
   .ops-video {
-    margin-top: 32px;
+    margin-top: 48px;
     aspect-ratio: 16 / 9;
-    border-radius: 8px;
-    overflow: hidden;
+    border: 3px solid #fff;
   }
   .ops-video iframe {
     width: 100%;
@@ -117,60 +90,33 @@
     border: 0;
     display: block;
   }
-  /* スマホでは文字と余白を小さくする。 */
   @media (max-width: 700px) {
-    .ops-container { padding: 8px 0; }
-    .ops-inner { padding: 20px 16px; }
-    .ops-header h1 { font-size: 21px; }
-    .ops-header p { margin-bottom: 20px; }
-    .ops-header .ops-tagline { padding: 6px 12px; font-size: 14px; }
-    .ops-section h2 { font-size: 15px; }
-    .ops-highlight { padding: 14px; }
-    .ops-highlight h2 { font-size: 17px; }
-    .ops-highlight .ops-rule-list li { font-size: 14px; }
-    .ops-subtle h2 { font-size: 13px; }
-    .ops-subtle p,
-    .ops-subtle .ops-fun-list li { font-size: 13px; line-height: 1.7; }
-    .ops-footer-note { margin-top: 20px; font-size: 14px; }
+    .ops { padding-top: 8px; }
+    .ops-rules { margin-top: 32px; }
+    .ops-rules li { grid-template-columns: 44px 1fr; padding: 16px 0; }
+    .ops-rules li::before { font-size: 26px; }
+    .ops-video { margin-top: 32px; }
   }
 </style>
 
-<div class="ops-container">
-<div class="ops-inner">
+<div class="ops">
+  <header class="ops-hero">
+    <h1>
+      <span class="ops-logo"><em>1</em> POINT<br>SLAM</span>
+      <span class="ops-hero-sub">とは？</span>
+    </h1>
+    <p class="ops-lead">一言で言うと<strong>『1球』</strong>で決まる試合方式</p>
+  </header>
 
-  <div class="ops-header">
-    <h1>🎾 1 POINT SLAM とは？</h1>
-    <p class="ops-tagline">一言で言うと『1球』で決まる試合方式</p>
-  </div>
-
-  <div class="ops-section ops-highlight">
+  <section class="ops-rules">
     <h2>ルールはとてもシンプル</h2>
-    <ul class="ops-rule-list">
-      <li>✊ <strong>サーブ権はじゃんけんで決定</li>
-      <li>1️⃣ <strong>1試合、たった1ポイントで決着</li>
-      <li>➡️ </strong>つまり1回のラリーの結果で、勝敗が決定</li>
-      <li>🚹 <strong>23以上の男子または経験者の男子のサーブは1本のみ</li>
-    </ul>
-  </div>
-
-  <div class="ops-section ops-episode ops-subtle">
-    <h2>🏆 本家では、こんな番狂わせも</h2>
-    <p>本場・全豪オープンの2026年大会では、カルロス・アルカラスやイガ・シフィオンテク、ヤニック・シナーといった世界トップ選手たちが出場しましたが、優勝したのはなんとアマチュア出身のジョーダン・スミス選手。「1ポイント」だからこそ起きた大金星でした。</p>
-  </div>
-
-  <div class="ops-section ops-subtle">
-    <h2>✨ 1 POINT SLAMの特徴</h2>
-    <ul class="ops-fun-list">
-      <li>① 緊張感がすごい。たった1球に全てがかかっているので、普段以上の集中力が必要</li>
-      <li>② プロも慎重になる。いつもはバンバン打ち込むタイプの人でも、ミスを恐れてコントロール重視のプレーに</li>
-      <li>③ 一発のミス＝即敗退。やり直しはききません。だからこそ最後まで目が離せない</li>
-      <li>④ 差が縮まる。男女・上級者・初心者の実力差がほとんど見えなくなり、誰にでも勝つチャンスが</li>
-    </ul>
-  </div>
-
-  <div class="ops-footer-note">
-    運も実力も紙一重。あなたの「たった1球」に懸けてみませんか？
-  </div>
+    <ol>
+      <li>サーブ権はじゃんけんで決定</li>
+      <li>1試合、たった1ポイントで決着</li>
+      <li>つまり1回のラリーの結果で、勝敗が決定</li>
+      <li>23以上の男子または経験者の男子のサーブは1本のみ</li>
+    </ol>
+  </section>
 
   <div class="ops-video">
     <iframe
@@ -179,6 +125,4 @@
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
       allowfullscreen></iframe>
   </div>
-
-</div>
 </div>

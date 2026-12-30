@@ -6,7 +6,6 @@
 <div class="tournament-bracket-panel">
   <% if champion %>
     <div class="tournament-champion-banner">
-      <span class="champion-trophy">🏆</span>
       <span class="champion-label">優勝</span>
       <%= link_to user_path(champion.user), class: "champion-link" do %>
         <%= user_avatar_tag(champion.user, css_class: "champion-avatar", size: :md) %>

@@ -11,6 +11,10 @@
 
     <%= yield :head %>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+
     <link rel="icon" href="/icon.png?v=3" type="image/png">
     <link rel="icon" href="/icon.svg?v=3" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png?v=3">
@@ -19,18 +23,18 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="bg-slate-50 min-h-screen <%= "about-page" if controller_name == "home" && action_name == "about" %>">
-    <header class="fixed top-0 inset-x-0 z-50 bg-white border-b border-slate-200 shadow-sm">
+  <body class="min-h-screen">
+    <header class="site-header fixed top-0 inset-x-0 z-50">
       <nav class="container mx-auto px-3 py-2 sm:px-5 sm:py-3 flex items-center justify-between gap-2 overflow-x-auto text-[11px] sm:text-sm">
-        <%= link_to "1 POINT SLAM", about_path, class: "text-sm sm:text-lg font-bold text-emerald-700 hover:text-emerald-600 whitespace-nowrap" %>
+        <%= link_to safe_join([ tag.em("1"), " POINT SLAM" ]), about_path, class: "site-logo text-base sm:text-xl" %>
 
         <div class="flex shrink-0 items-center gap-2 sm:gap-6 whitespace-nowrap">
           <% if authenticated? %>
-            <%= link_to "🏆 Tournament", tournaments_path, class: nav_link_class(controller_name == "tournaments") %>
-            <%= link_to "⚔️ Next Match", my_match_path, class: nav_link_class(controller_name == "home" && action_name == "my_match") %>
-            <%= link_to "👥 メンバーリスト", users_path, class: nav_link_class(controller_name == "users" && action_name == "index") %>
+            <%= link_to "Tournament", tournaments_path, class: nav_link_class(controller_name == "tournaments") %>
+            <%= link_to "Next Match", my_match_path, class: nav_link_class(controller_name == "home" && action_name == "my_match") %>
+            <%= link_to "メンバーリスト", users_path, class: nav_link_class(controller_name == "users" && action_name == "index") %>
             <% if current_user.admin? %>
-              <%= link_to "📝 勝敗報告", results_path, class: nav_link_class(controller_name == "results") %>
+              <%= link_to "勝敗報告", results_path, class: nav_link_class(controller_name == "results") %>
               <%= link_to "トーナメント作成", new_tournament_path, class: "px-2 py-1 sm:px-3 sm:py-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 font-medium whitespace-nowrap" %>
             <% end %>
             <%= link_to user_path(current_user), class: "#{nav_link_class(controller_name == 'users' && action_name == 'show' && params[:id] == current_user.id.to_s)} inline-flex items-center gap-2" do %>
